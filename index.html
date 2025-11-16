@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinSpecialisT Store</title>
+
+<style>
+    body { margin:0; font-family:Arial; background:#111; color:white; }
+    header { background:#000; padding:15px; display:flex; justify-content:space-between; font-size:18px; }
+    .page { display:none; padding:15px; }
+    .active { display:block; }
+
+    .logo { width:120px; height:120px; border-radius:50%; display:block; margin:20px auto; }
+
+    /* Tombol */
+    button{
+        width:100%; padding:10px; border:none; border-radius:8px;
+        background:#1e40af; color:white; font-size:15px; cursor:pointer;
+        transition:0.15s;
+    }
+    button:hover{ transform:scale(1.03); background:#2563eb; }
+    button:active{ transform:scale(0.98); }
+
+    .back{ background:#333; }
+
+    /* Grid */
+    .grid{ display:grid; gap:15px; }
+    .grid-2{ grid-template-columns:repeat(2,1fr); }
+    .grid-1{ grid-template-columns:1fr; }
+
+    .item{
+        background:#1a1a1a; border:1px solid #333; padding:10px;
+        border-radius:10px; text-align:center;
+    }
+    .item img{ width:100%; border-radius:10px; }
+
+    /* Sosmed */
+    .social a{
+        color:#3b82f6; margin:0 5px; text-decoration:none;
+        display:inline-block; transition:0.2s;
+    }
+    .social a:hover{ transform:scale(1.1); }
+
+    /* Keranjang */
+    .cart-item{ border-bottom:1px solid #333; padding:8px 0; }
+    .remove{ color:red; cursor:pointer; margin-left:10px; }
+
+</style>
+</head>
+<body>
+
+<header>
+    <div>FinSpecialisT</div>
+    <div onclick="showPage('cart')" style="cursor:pointer;">🛒</div>
+</header>
+
+<!-- HOME -->
+<div id="home" class="page active">
+    <img src="logo.jpg" class="logo">
+
+    <h2 style="text-align:center;">FinSpecialisT • Ikan Hias Berkualitas</h2>
+
+    <div class="grid grid-2">
+        <button onclick="showPage('molly')">Molly</button>
+        <button onclick="showPage('guppy')">Guppy</button>
+    </div>
+
+    <div class="grid grid-2">
+        <button onclick="showPage('cupang')">Cupang</button>
+        <button onclick="showPage('ikanlain')">Ikan Lain</button>
+    </div>
+
+    <div class="grid grid-1">
+        <button onclick="showPage('perlengkapan')">Perlengkapan</button>
+        <button onclick="showPage('stiker')">Sticker Collector</button>
+        <button onclick="showPage('bantuan')">Bantuan</button>
+    </div>
+
+    <div class="social" style="text-align:center; margin-top:25px;">
+        <a href="https://wa.me/6285646746618">WhatsApp</a>
+        <a href="https://www.instagram.com/fin_specialist">Instagram</a>
+        <a href="https://www.tiktok.com/@finspecialist">TikTok</a>
+        <a href="https://www.facebook.com/share/17ajq3N4DV/">Facebook</a>
+    </div>
+</div>
+
+<!-- TEMPLATE HALAMAN PRODUK -->
+<div id="molly" class="page">
+    <button class="back" onclick="showPage('home')">← Kembali</button>
+    <h2 style="text-align:center;">Molly</h2>
+    <div class="grid grid-2" id="mollyGrid"></div>
+</div>
+
+<div id="guppy" class="page">
+    <button class="back" onclick="showPage('home')">← Kembali</button>
+    <h2 style="text-align:center;">Guppy</h2>
+    <div class="grid grid-2" id="guppyGrid"></div>
+</div>
+
+<div id="cupang" class="page">
+    <button class="back" onclick="showPage('home')">← Kembali</button>
+    <h2 style="text-align:center;">Cupang</h2>
+    <div class="grid grid-2" id="cupangGrid"></div>
+</div>
+
+<div id="ikanlain" class="page">
+    <button class="back" onclick="showPage('home')">← Kembali</button>
+    <h2 style="text-align:center;">Ikan Lain</h2>
+    <div class="grid grid-2" id="ikanlainGrid"></div>
+</div>
+
+<div id="perlengkapan" class="page">
+    <button class="back" onclick="showPage('home')">← Kembali</button>
+    <h2 style="text-align:center;">Perlengkapan</h2>
+    <div class="grid grid-2" id="perlengkapanGrid"></div>
+</div>
+
+<!-- STIKER (TANPA HARGA) -->
+<div id="stiker" class="page">
+    <button class="back" onclick="showPage('home')">← Kembali</button>
+    <h2 style="text-align:center;">Sticker Collector</h2>
+    <div class="grid grid-2" id="stikerGrid"></div>
+</div>
+
+<!-- BANTUAN -->
+<div id="bantuan" class="page">
+    <button class="back" onclick="showPage('home')">← Kembali</button>
+    <h2>Bantuan</h2>
+    <p>Hubungi WA jika butuh bantuan atau konsultasi.</p>
+</div>
+
+<!-- KERANJANG -->
+<div id="cart" class="page">
+    <button class="back" onclick="showPage('home')">← Kembali</button>
+    <h2>Keranjang</h2>
+
+    <div id="cartList"></div>
+    <h3>Total: Rp <span id="cartTotal">0</span></h3>
+
+    <button onclick="checkoutWA()">Checkout via WhatsApp</button>
+</div>
+
+<script>
+function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+/* DATA PRODUK */
+const data = {
+    molly:[
+        {nama:"Molly Gold", img:"ikan1.jpg", remaja:1000, dewasa:20000},
+        {nama:"Molly Marble", img:"ikan2.jpg", remaja:1500, dewasa:25000}
+    ],
+    guppy:[
+        {nama:"Guppy Japan Blue", img:"g1.jpg", remaja:3000, dewasa:15000}
+    ],
+    cupang:[
+        {nama:"Cupang Halfmoon", img:"c1.jpg", remaja:5000, dewasa:30000}
+    ],
+    ikanlain:[
+        {nama:"Platy Red", img:"p1.jpg", remaja:2000, dewasa:12000}
+    ],
+    perlengkapan:[
+        {nama:"Garam Ikan 250gr", img:"garam.jpg", remaja:15000, dewasa:15000}
+    ],
+    stiker:[
+        {nama:"Seri A", img:"stiker1.jpg"},
+        {nama:"Seri B", img:"stiker2.jpg"}
+    ]
+};
+
+/* RENDER PRODUK */
+function renderProduk(list, id, harga=true){
+    const box = document.getElementById(id);
+    box.innerHTML = "";
+
+    list.forEach(p=>{
+        let html = `
+        <div class="item">
+            <img src="${p.img}">
+            <h4>${p.nama}</h4>
+        `;
+
+        if(harga){
+            html += `
+            <select id="opt-${p.nama}">
+                <option value="${p.remaja}">Remaja - Rp ${p.remaja}</option>
+                <option value="${p.dewasa}">Dewasa - Rp ${p.dewasa}</option>
+            </select>
+            <button onclick="addCart('${p.nama}', '${p.img}')">Tambah</button>
+            `;
+        } else {
+            html += `<p>Sticker koleksi — tanpa harga</p>`;
+        }
+
+        html += `</div>`;
+        box.innerHTML += html;
+    });
+}
+
+renderProduk(data.molly, "mollyGrid");
+renderProduk(data.guppy, "guppyGrid");
+renderProduk(data.cupang, "cupangGrid");
+renderProduk(data.ikanlain, "ikanlainGrid");
+renderProduk(data.perlengkapan, "perlengkapanGrid");
+renderProduk(data.stiker, "stikerGrid", false);
+
+/* KERANJANG */
+let cart = [];
+
+function addCart(nama,img){
+    let opt = document.getElementById("opt-"+nama);
+    let harga = Number(opt.value);
+
+    cart.push({nama, img, harga});
+    updateCart();
+    alert("Ditambahkan ke keranjang!");
+}
+
+function updateCart(){
+    let list = document.getElementById("cartList");
+    list.innerHTML = "";
+
+    let total = 0;
+
+    cart.forEach((c,i)=>{
+        total += c.harga;
+
+        list.innerHTML += `
+            <div class="cart-item">
+                ${c.nama} — Rp ${c.harga}
+                <span class="remove" onclick="delItem(${i})">hapus</span>
+            </div>
+        `;
+    });
+
+    document.getElementById("cartTotal").innerText = total;
+}
+
+function delItem(i){
+    cart.splice(i,1);
+    updateCart();
+}
+
+function checkoutWA(){
+    if(cart.length===0){ alert("Keranjang kosong"); return; }
+
+    let pesan = "Halo, saya ingin membeli:%0A";
+    cart.forEach(c=>{
+        pesan += `- ${c.nama} (Rp ${c.harga})%0A`;
+    });
+    pesan += `%0ATotal: Rp ${document.getElementById('cartTotal').innerText}`;
+
+    window.open("https://wa.me/6285646746618?text="+pesan);
+}
+</script>
+
+</body>
+      </html>
+      
